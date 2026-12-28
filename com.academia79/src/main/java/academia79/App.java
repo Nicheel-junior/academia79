@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import modelo.Posiciones;
 
 public class App extends Application {
     private Scene escena;
@@ -32,13 +33,14 @@ public class App extends Application {
         BorderPane.setMargin(titulo, new Insets(40, 0, 0, 0));
 
         // Un botón por etapa
+     // Un botón por etapa
         Button btnApertura = crearBoton("Apertura");
         Button btnMedioJuego = crearBoton("Medio juego");
         Button btnFinal = crearBoton("Final");
 
-        btnApertura.setOnAction(e -> abrirEtapa("Apertura"));
-        btnMedioJuego.setOnAction(e -> abrirEtapa("Medio juego"));
-        btnFinal.setOnAction(e -> abrirEtapa("Final"));
+        btnApertura.setOnAction(e -> abrirEtapa("Apertura", Posiciones.APERTURA));
+        btnMedioJuego.setOnAction(e -> abrirEtapa("Medio juego", Posiciones.MEDIO_JUEGO));
+        btnFinal.setOnAction(e -> abrirEtapa("Final", Posiciones.FINAL));
 
         VBox botones = new VBox(25, btnApertura, btnMedioJuego, btnFinal);
         botones.setAlignment(Pos.CENTER);
@@ -51,8 +53,8 @@ public class App extends Application {
     }
 
     // Cambia la pantalla actual por la de la etapa elegida
-    private void abrirEtapa(String nombre) {
-        escena.setRoot(new PantallaEtapa(nombre, () -> escena.setRoot(pantallaPrincipal)));
+    private void abrirEtapa(String nombre, String posicion) {
+        escena.setRoot(new PantallaEtapa(nombre, posicion, () -> escena.setRoot(pantallaPrincipal)));
     }
 
     private Button crearBoton(String texto) {

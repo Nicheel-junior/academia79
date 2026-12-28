@@ -6,19 +6,25 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 
 public class PantallaEtapa extends BorderPane {
 
-    public PantallaEtapa(String etapa, Runnable alVolver) {
-        // Arriba: título centrado
+    public PantallaEtapa(String etapa, String posicion, Runnable alVolver) {
+        // Arriba: título de la etapa y, debajo, de quién es el turno
         Label titulo = new Label(etapa);
         titulo.setStyle("-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #3c5a3c;");
-        BorderPane.setAlignment(titulo, Pos.CENTER);
-        BorderPane.setMargin(titulo, new Insets(20, 0, 10, 0));
-        setTop(titulo);
 
-        // Centro: el tablero
-        setCenter(new TableroVista(new Tablero()));
+        Label etiquetaTurno = new Label();
+        etiquetaTurno.setStyle("-fx-font-size: 18px; -fx-text-fill: #444444;");
+
+        VBox cabecera = new VBox(5, titulo, etiquetaTurno);
+        cabecera.setAlignment(Pos.CENTER);
+        cabecera.setPadding(new Insets(20, 0, 10, 0));
+        setTop(cabecera);
+
+        // Centro: el tablero con la posición de esta etapa
+        setCenter(new TableroVista(new Tablero(posicion), etiquetaTurno));
 
         // Abajo: botón Volver
         Button volver = new Button("Volver");

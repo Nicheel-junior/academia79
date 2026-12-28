@@ -2,33 +2,59 @@ package modelo;
 
 public class Tablero {
     private final Pieza[][] casillas = new Pieza[8][8];
+    private ColorPieza turno = ColorPieza.BLANCA;
 
+    // Tablero con la posición inicial
     public Tablero() {
-        colocarPiezasIniciales();
+        this(Posiciones.APERTURA);
     }
 
-    private void colocarPiezasIniciales() {
-        colocarFilaPrincipal(0, ColorPieza.NEGRA);
-        colocarFilaPrincipal(7, ColorPieza.BLANCA);
-        for (int col = 0; col < 8; col++) {
-            casillas[1][col] = new Peon(ColorPieza.NEGRA);
-            casillas[6][col] = new Peon(ColorPieza.BLANCA);
+    // Tablero con la posición que le indiques
+    public Tablero(String posicion) {
+        cargarPosicion(posicion);
+    }
+
+    private void cargarPosicion(String posicion) {
+        String[] filas = posicion.split("/");
+        for (int fila = 0; fila < 8; fila++) {
+            int col = 0;
+            for (int i = 0; i < filas[fila].length(); i++) {
+                char letra = filas[fila].charAt(i);
+                if (Character.isDigit(letra)) {
+                    col += Character.getNumericValue(letra);   // casillas vacías
+                } else {
+                    casillas[fila][col] = crearPieza(letra);
+                    col++;
+                }
+            }
         }
     }
 
-    private void colocarFilaPrincipal(int fila, ColorPieza color) {
-        casillas[fila][0] = new Torre(color);
-        casillas[fila][1] = new Caballo(color);
-        casillas[fila][2] = new Alfil(color);
-        casillas[fila][3] = new Dama(color);
-        casillas[fila][4] = new Rey(color);
-        casillas[fila][5] = new Alfil(color);
-        casillas[fila][6] = new Caballo(color);
-        casillas[fila][7] = new Torre(color);
+    private Pieza crearPieza(char letra) {
+        ColorPieza color;
+        if (Character.isUpperCase(letra)) {
+            color = ColorPieza.BLANCA;
+        } else {
+            color = ColorPieza.NEGRA;
+        }
+
+        switch (Character.toLowerCase(letra)) {
+            case 'p': return new Peon(color);
+            case 'r': return new Torre(color);
+            case 'n': return new Caballo(color);
+            case 'b': return new Alfil(color);
+            case 'q': return new Dama(color);
+            case 'k': return new Rey(color);
+            default:  return null;
+        }
     }
 
     public Pieza getPieza(int fila, int col) {
         return casillas[fila][col];
+    }
+
+    public ColorPieza getTurno() {
+        return turno;
     }
 
     // true si no hay piezas entre el origen y el destino (sin contar esas dos casillas)
@@ -48,10 +74,13 @@ public class Tablero {
         return true;
     }
 
-    // Intenta mover la pieza. Devuelve true si el movimiento se realizó
-    public boolean mover(int filI, int filD, int colI, int colD) {
+    // Revisa si el movimiento se puede hacer, pero SIN moverlo
+    public boolean movimientoPermitido(int filI, int filD, int colI, int colD) {
         Pieza pieza = casillas[filI][colI];
         if (pieza == null) {
+            return false;
+        }
+        if (pieza.getColor() != turno) {
             return false;
         }
 
@@ -60,12 +89,23 @@ public class Tablero {
             return false;
         }
 
-        if (!pieza.isValid(filI, filD, colI, colD, this)) {
+        return pieza.isValid(filI, filD, colI, colD, this);
+    }
+
+    // Mueve la pieza si es permitido y cambia el turno. Devuelve true si se movió
+    public boolean mover(int filI, int filD, int colI, int colD) {
+        if (!movimientoPermitido(filI, filD, colI, colD)) {
             return false;
         }
 
-        casillas[filD][colD] = pieza;
+        casillas[filD][colD] = casillas[filI][colI];
         casillas[filI][colI] = null;
+
+        if (turno == ColorPieza.BLANCA) {
+            turno = ColorPieza.NEGRA;
+        } else {
+            turno = ColorPieza.BLANCA;
+        }
         return true;
     }
 }
